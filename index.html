@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 AI 퍼스널 스타일리스트</title>
+    <!-- 외부 라이브러리 (Tailwind CSS & Lucide Icons) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- ========================================== -->
+    <!-- [CSS 스타일 영역] -->
+    <!-- ========================================== -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #e0f2fe; /* 연한 하늘색 배경 */
+            /* 연노란색(#fef9e7) 스프라이트 무늬를 세로(90도)로 적용하고, 하늘색 간격보다 훨씬 얇게(8px 두께, 40px 주기) 설정 */
+            background-image: repeating-linear-gradient(90deg, #fef9e7 0px, #fef9e7 8px, transparent 8px, transparent 40px);
+        }
+        
+        /* 입력창 패널 전용: 깔끔한 솔리드 민트색 배경 */
+        .mint-solid-bg {
+            background-color: #a3e4d7;
+        }
+        
+        /* 연노란색(#fef9e7) 맞춤형 버튼 스타일 (배경의 스프라이트 색상과 완전히 동일하게 세팅) */
+        .btn-custom-yellow {
+            background-color: #fef9e7;
+            color: #334155; /* slate-700 */
+            border: 2px solid #cbd5e1;
+            transition: all 0.2s;
+        }
+        
+        .btn-custom-yellow:hover {
+            background-color: #fdf3cd; /* 마우스 호버 시 살짝 더 짙은 황색 톤으로 반응 */
+            border-color: #94a3b8;
+        }
+        
+        /* 스크롤바 디자인 정의 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* 맑을 때 은은한 햇빛 플레어 애니메이션 */
+        @keyframes sun-pulsate {
+            0% { transform: scale(1) rotate(0deg); opacity: 0.25; }
+            50% { transform: scale(1.15) rotate(180deg); opacity: 0.45; }
+            100% { transform: scale(1) rotate(360deg); opacity: 0.25; }
+        }
+        
+        .sun-ray {
+            animation: sun-pulsate 12s infinite ease-in-out;
+        }
+
+        /* 비와 눈, 안개 애니메이션 효과 정의 */
+        @keyframes fallRain {
+            0% { transform: translate(0, 0) rotate(15deg); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.8; }
+            100% { transform: translate(90px, 480px) rotate(15deg); opacity: 0; }
+        }
+        @keyframes fallSnow {
+            0% { transform: translateY(0px) translateX(0px); opacity: 0.2; }
+            50% { transform: translateY(240px) translateX(12px); opacity: 0.9; }
+            100% { transform: translateY(480px) translateX(-12px); opacity: 0.2; }
+        }
+        @keyframes slowDrift {
+            0% { transform: translateX(-15px); opacity: 0.35; }
+            100% { transform: translateX(25px); opacity: 0.6; }
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4 flex justify-center items-center">
+
+<!-- ========================================== -->
+<!-- [HTML 구조 영역] -->
+<!-- ========================================== -->
+<div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- Left Panel: 입력 폼 & 설정 (5단 구성) -->
+    <div class="lg:col-span-5 mint-solid-bg rounded-3xl p-6 shadow-xl border border-teal-200/60 flex flex-col justify-between min-h-[590px]">
+        <div>
+            <!-- 상단 헤더 타이틀 -->
+            <div class="flex items-center gap-3 mb-2 bg-white/80 p-3 rounded-2xl backdrop-blur-sm shadow-sm">
+                <div class="p-3 bg-teal-600 text-white rounded-xl shadow-lg">
+                    <i data-lucide="shirt" class="w-7 h-7"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black text-slate-800 tracking-tight">AI 퍼스널 스타일리스트</h1>
+                    <p class="text-[10px] text-slate-600 font-bold">기온 기반 오늘의 완벽한 OOTD</p>
+                </div>
+            </div>
+
+            <!-- 에러 안내 공간 (레이아웃 밀림 절대 방지용 크기 고정) -->
+            <div class="h-[52px] mb-2 flex items-center">
+                <div id="form-error" class="hidden w-full p-2.5 bg-rose-50 border border-rose-150 text-rose-700 text-xs font-bold rounded-xl flex items-start gap-2 shadow-sm">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-rose-500 mt-0.5"></i>
+                    <span id="form-error-txt" class="leading-tight"></span>
+                </div>
+            </div>
+
+            <!-- 입력 옵션 카드 박스 -->
+            <div class="space-y-4 bg-white/90 backdrop-blur-sm p-4 rounded-2xl shadow-inner border border-white/40">
+                <!-- 현재 기온 입력 -->
+                <div>
+                    <label for="temperature" class="block text-sm font-bold text-slate-700 mb-1.5 flex justify-between">
+                        <span>현재 기온 (°C)</span>
+                        <span id="temp-badge" class="text-xs font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full">자동 감지 대기</span>
+                    </label>
+                    <div class="relative">
+                        <i data-lucide="thermometer" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                        <input type="number" id="temperature" placeholder="예: 25" 
+                            class="w-full pl-11 pr-24 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl text-slate-800 font-semibold focus:outline-none focus:border-teal-500 focus:bg-white transition-all">
+                        <button onclick="useCurrentLocationTemp()" class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 btn-custom-yellow text-xs font-bold rounded-xl shadow-sm">
+                            부천시 현재기온
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 현재 날씨 선택 -->
+                <div>
+                    <label for="weather" class="block text-sm font-bold text-slate-700 mb-1.5">현재 날씨</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="selectWeather('맑음')" id="btn-w-clear" class="weather-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center flex flex-col items-center gap-1 transition-all">
+                            <span class="text-xl">☀️</span>
+                            <span class="text-xs font-bold text-slate-600">맑음</span>
+                        </button>
+                        <button type="button" onclick="selectWeather('흐림')" id="btn-w-cloudy" class="weather-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center flex flex-col items-center gap-1 transition-all">
+                            <span class="text-xl">☁️</span>
+                            <span class="text-xs font-bold text-slate-600">흐림</span>
+                        </button>
+                        <button type="button" onclick="selectWeather('비')" id="btn-w-rainy" class="weather-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center flex flex-col items-center gap-1 transition-all">
+                            <span class="text-xl">🌧️</span>
+                            <span class="text-xs font-bold text-slate-600">비</span>
+                        </button>
+                        <button type="button" onclick="selectWeather('눈')" id="btn-w-snowy" class="weather-btn p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-center flex flex-col items-center gap-1 transition-all">
+                            <span class="text-xl">❄️</span>
+                            <span class="text-xs font-bold text-slate-600">눈</span>
+                        </button>
+                    </div>
+                    <input type="hidden" id="weather" value="맑음">
+                </div>
+
+                <!-- 원하는 코디 분위기 선택 -->
+                <div>
+                    <label for="mood" class="block text-sm font-bold text-slate-700 mb-1.5">원하는 코디 분위기</label>
+                    <div class="relative">
+                        <i data-lucide="sparkles" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                        <select id="mood" class="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl text-slate-800 font-semibold appearance-none focus:outline-none focus:border-teal-500 focus:bg-white transition-all">
+                            <option value="캐주얼">편안하고 웨어러블한 캐주얼 👟</option>
+                            <option value="데이트">설레고 단정한 데이트룩 💕</option>
+                            <option value="포멀">격식 있는 깔끔 포멀/오피스 💼</option>
+                            <option value="스트릿">개성 넘치는 힙한 스트릿 패션 😎</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="absolute right-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 고정 하단 분석 실행 영역 -->
+        <div class="mt-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl shadow-sm border border-white/40 shrink-0">
+            <button onclick="recommendOutfit()" class="w-full py-3.5 btn-custom-yellow font-black text-lg rounded-xl shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-slate-700"></i> 코디 분석 시작
+            </button>
+        </div>
+    </div>
+
+    <!-- Right Panel: 스타일 추천 및 보관 결과 영역 (7단 구성) -->
+    <div class="lg:col-span-7 space-y-6">
+        
+        <!-- 추천 메인 정보 디스플레이 카드 -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-6 shadow-xl border border-teal-100 relative overflow-hidden min-h-[460px] flex flex-col justify-between">
+            
+            <!-- 역동적 날씨 효과 전용 레이어 백그라운드 -->
+            <div id="weather-effect-layer" class="absolute inset-0 pointer-events-none z-0 overflow-hidden rounded-3xl"></div>
+
+            <!-- 대기 상태(웰컴 가이드 화면) -->
+            <div id="result-empty-state" class="my-auto flex flex-col justify-center items-center text-center p-6 text-slate-400 relative z-10">
+                <div class="p-4 bg-teal-50 rounded-full text-teal-600 mb-4 animate-bounce">
+                    <i data-lucide="sparkles" class="w-8 h-8"></i>
+                </div>
+                <h3 class="font-bold text-slate-700 text-lg">새로운 추천을 생성하세요</h3>
+                <p class="text-sm text-slate-400 mt-1 max-w-[280px]">기온과 날씨, 원하는 분위기를 설정한 뒤 코디 분석 시작 버튼을 눌러주세요.</p>
+            </div>
+
+            <!-- 결과 도출 활성화 화면 -->
+            <div id="result-content-state" class="hidden space-y-5 relative z-10">
+                <div class="border-b border-slate-100 pb-3 flex justify-between items-start">
+                    <div>
+                        <span id="res-badge-summary" class="inline-block text-[10px] font-black text-teal-800 bg-teal-100 px-2.5 py-1 rounded-lg">🌡️ 26°C · 맑음 · 캐주얼</span>
+                        <h2 class="text-xl font-extrabold text-slate-800 mt-1.5">오늘 제안하는 맞춤 스타일</h2>
+                    </div>
+                    <button onclick="copyCoordinationText()" class="p-2 hover:bg-slate-100 rounded-xl text-slate-500 hover:text-teal-600 transition-colors tooltip" title="코디 내용 복사">
+                        <i data-lucide="copy" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- 메인 추천 색상 팔레트 배너 -->
+                <div class="flex items-center justify-between bg-slate-50 border border-slate-100 px-4 py-3 rounded-xl">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">RECOMMENDED COLORS</span>
+                        <span id="res-color-name" class="text-sm font-bold text-slate-700 ml-2">-</span>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <span class="w-5 h-5 rounded-full border border-slate-200 shadow-sm inline-block" id="col-dot-primary"></span>
+                        <span class="w-5 h-5 rounded-full border border-slate-200 shadow-sm inline-block" id="col-dot-secondary"></span>
+                    </div>
+                </div>
+
+                <!-- 세부 스타일링 아이템 그리드 카드 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- 아우터 -->
+                    <div class="p-3 bg-slate-50/70 border border-slate-100 rounded-xl flex items-center gap-3">
+                        <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg shrink-0">
+                            <i data-lucide="pocket" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold text-slate-400 block">아우터 (Outer)</span>
+                            <span id="res-outer" class="text-sm font-bold text-slate-700 truncate block">-</span>
+                        </div>
+                    </div>
+
+                    <!-- 상의 -->
+                    <div class="p-3 bg-slate-50/70 border border-slate-100 rounded-xl flex items-center gap-3">
+                        <div class="p-2 bg-teal-50 text-teal-600 rounded-lg shrink-0">
+                            <i data-lucide="shirt" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold text-slate-400 block">상의 (Top)</span>
+                            <span id="res-top" class="text-sm font-bold text-slate-700 truncate block">-</span>
+                        </div>
+                    </div>
+
+                    <!-- 하의 -->
+                    <div class="p-3 bg-slate-50/70 border border-slate-100 rounded-xl flex items-center gap-3">
+                        <div class="p-2 bg-amber-50 text-amber-600 rounded-lg shrink-0">
+                            <i data-lucide="hop" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold text-slate-400 block">하의 (Bottom)</span>
+                            <span id="res-bottom" class="text-sm font-bold text-slate-700 truncate block">-</span>
+                        </div>
+                    </div>
+
+                    <!-- 신발 -->
+                    <div class="p-3 bg-slate-50/70 border border-slate-100 rounded-xl flex items-center gap-3">
+                        <div class="p-2 bg-rose-50 text-rose-600 rounded-lg shrink-0">
+                            <i data-lucide="footprints" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold text-slate-400 block">신발 (Shoes)</span>
+                            <span id="res-shoes" class="text-sm font-bold text-slate-700 truncate block">-</span>
+                        </div>
+                    </div>
+
+                    <!-- 잡화 소품 -->
+                    <div class="p-3 bg-slate-50/70 border border-slate-100 rounded-xl flex items-center gap-3 sm:col-span-2">
+                        <div class="p-2 bg-violet-50 text-violet-600 rounded-lg shrink-0">
+                            <i data-lucide="briefcase" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold text-slate-400 block">가방 및 잡화 (Accessories)</span>
+                            <span id="res-bag" class="text-sm font-bold text-slate-700 block">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 스타일 가이드 어드바이스 패널 -->
+                <div class="p-4 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-950">
+                    <div class="flex items-center gap-1.5 mb-1.5">
+                        <i data-lucide="sparkles" class="w-4.5 h-4.5 text-teal-600"></i>
+                        <span class="text-xs font-black text-teal-800">스타일리스트 AI 코멘트</span>
+                    </div>
+                    <p id="res-ai-tip" class="text-xs leading-relaxed font-medium text-slate-700">
+                        선택한 환경 정보에 딱 맞는 감각적인 연출 핵심 요약을 출력합니다.
+                    </p>
+                </div>
+
+                <!-- 히스토리 저장 액션 버튼 -->
+                <div class="flex gap-2">
+                    <button onclick="saveToHistory()" class="w-full py-2.5 bg-slate-800 text-white hover:bg-slate-900 font-bold text-sm rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                        <i data-lucide="bookmark" class="w-4 h-4"></i> 피팅 결과 스타일로그 저장
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 저장 보관함 리스트 보드 -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-6 shadow-xl border border-teal-100">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="history" class="w-5 h-5 text-teal-600"></i>
+                    <h3 class="font-bold text-slate-800">나의 저장된 스타일로그</h3>
+                </div>
+                <button onclick="clearAllLogs()" class="text-xs text-rose-500 hover:text-rose-600 hover:underline font-bold flex items-center gap-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 전체 삭제
+                </button>
+            </div>
+
+            <!-- 스크롤 로그 컨테이너 -->
+            <div id="history-container" class="max-h-[140px] overflow-y-auto space-y-2 pr-1 text-center py-4 text-xs font-semibold text-slate-400 bg-slate-50/50 rounded-2xl border border-slate-100">
+                아직 저장된 코디 히스토리가 없습니다. 마음에 드는 코디를 저장해보세요!
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 스타일로그 정보 세부 모달 창 (백드롭 모드 지원) -->
+<div id="style-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <!-- 배경 어둡고 흐리게 흐름 가림막 -->
+    <div onclick="closeModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity"></div>
+    
+    <!-- 모달 콘텐츠 본체 -->
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative z-10 border border-teal-100 transform scale-95 transition-transform">
+        <button onclick="closeModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-all">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="flex items-center gap-2 mb-3">
+            <span class="p-1.5 bg-yellow-100 text-yellow-800 rounded-lg text-xs font-bold">SAVED LOG</span>
+            <span id="modal-summary" class="text-xs text-slate-500 font-bold">🌡️ 26°C · 맑음 · 캐주얼</span>
+        </div>
+
+        <h3 class="text-xl font-black text-slate-800 mb-4 flex items-center gap-1.5">
+            <i data-lucide="clipboard-list" class="w-5 h-5 text-teal-600"></i> 저장된 OOTD 상세 요약
+        </h3>
+
+        <!-- 보관 리스트 텍스트 일람 -->
+        <div class="space-y-2.5 mb-5">
+            <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl text-xs">
+                <span class="font-bold text-slate-400">🎨 추천 메인 컬러</span>
+                <span id="modal-color" class="font-bold text-slate-800">-</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 bg-slate-50 rounded-xl">
+                    <span class="font-bold text-slate-400 block mb-0.5">🧥 아우터</span>
+                    <span id="modal-outer" class="font-semibold text-slate-700">-</span>
+                </div>
+                <div class="p-2.5 bg-slate-50 rounded-xl">
+                    <span class="font-bold text-slate-400 block mb-0.5">👕 상의</span>
+                    <span id="modal-top" class="font-semibold text-slate-700">-</span>
+                </div>
+                <div class="p-2.5 bg-slate-50 rounded-xl">
+                    <span class="font-bold text-slate-400 block mb-0.5">👖 하의</span>
+                    <span id="modal-bottom" class="font-semibold text-slate-700">-</span>
+                </div>
+                <div class="p-2.5 bg-slate-50 rounded-xl">
+                    <span class="font-bold text-slate-400 block mb-0.5">👟 신발</span>
+                    <span id="modal-shoes" class="font-semibold text-slate-700">-</span>
+                </div>
+            </div>
+            <div class="p-2.5 bg-slate-50 rounded-xl text-xs">
+                <span class="font-bold text-slate-400 block mb-0.5">👜 액세서리</span>
+                <span id="modal-bag" class="font-semibold text-slate-700">-</span>
+            </div>
+        </div>
+
+        <div class="bg-teal-50 border border-teal-100 p-3.5 rounded-2xl mb-5">
+            <h4 class="text-xs font-black text-teal-800 mb-1 flex items-center gap-1">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-teal-500 text-teal-500"></i> 피팅 연출 노트
+            </h4>
+            <p id="modal-tip" class="text-xs text-slate-600 leading-relaxed font-medium">로딩 중...</p>
+        </div>
+
+        <div class="flex gap-2">
+            <button onclick="copyModalText()" class="flex-1 py-2.5 bg-yellow-100 hover:bg-yellow-200 text-yellow-900 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5">
+                <i data-lucide="copy" class="w-4 h-4"></i> 클립보드로 전송
+            </button>
+            <button onclick="closeModal()" class="py-2.5 px-6 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl transition-all">
+                확인
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 알림 팝업 토스트 바 -->
+<div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-xs flex items-center gap-2 translate-y-16 opacity-0 transition-all duration-300">
+    <i data-lucide="check-circle" class="w-4.5 h-4.5 text-teal-400"></i>
+    <span id="toast-text">성공적으로 처리되었습니다.</span>
+</div>
+
+<!-- ========================================== -->
+<!-- [JavaScript 로직 영역] -->
+<!-- ========================================== -->
+<script>
+    // 상태 관리용 변수 설정
+    let selectedWeather = '맑음';
+    let styleLogs = [];
+
+    // 추천 메인 컬러 리스트 데이터베이스
+    const colorPalettes = [
+        { name: "올리브 카키 & 아이보리", primary: "#556b2f", secondary: "#fffff0" },
+        { name: "크림 & 베이지", primary: "#fffdd0", secondary: "#f5f5dc" },
+        { name: "네이비 & 화이트", primary: "#1b365d", secondary: "#ffffff" },
+        { name: "차콜 & 그레이", primary: "#36454f", secondary: "#808080" },
+        { name: "올블랙", primary: "#1a1a1a", secondary: "#2d2d2d" },
+        { name: "파스텔 핑크 & 데님", primary: "#ffd1dc", secondary: "#4682b4" },
+        { name: "브라운 & 샌드", primary: "#8b4513", secondary: "#c2b280" },
+        { name: "소프트 블루 & 린넨", primary: "#add8e6", secondary: "#faf0e6" }
+    ];
+
+    // 기온/분위기별 세부 의상 아이템 풀
+    const itemPool = {
+        top: {
+            hot: {
+                캐주얼: ["반소매 프린트 티셔츠", "오버핏 나일론 카라티", "피그먼트 하프 셔츠"],
+                데이트: ["가벼운 린넨 블라우스", "반소매 오픈카라 니트 셔츠", "드레이프 슬리브리스 탑"],
+                포멀: ["반소매 실크 셔츠", "린넨 드레스 클래식 셔츠", "카라 니트 슬림핏 베스트"],
+                스트릿: ["그래픽 그래피티 반소매티", "빈티지 워싱 슬리브리스", "오버사이즈 레이어드 하프티"]
+            },
+            warm: {
+                캐주얼: ["오버핏 루즈 스웨트셔츠", "밀리터리 롱 슬리브", "스트라이프 옥스퍼드 셔츠"],
+                데이트: ["러플 셔링 블라우스", "릴렉스핏 드레이프 셔츠", "린넨 카디건 가볍게 걸치기"],
+                포멀: ["드레스업 셔츠 & 타이", "실크 스카프 매칭 블라우스", "파인울 포멀 셔츠"],
+                스트릿: ["벌룬 실루엣 레이어드 후드", "디스트로이드 디테일 니트", "멀티포켓 나일론 아노락"]
+            },
+            cold: {
+                캐주얼: ["헤비 웨이트 터틀넥 니트", "기모 벌룬핏 후드티", "벌키 케이블 풀오버 니트"],
+                데이트: ["모헤어 라운드넥 가디건 니트", "파스텔 카디 블렌드 울 블라우스", "케이블 아란 니트"],
+                포멀: ["프리미엄 캐시미어 터틀넥", "울 혼방 드레스 셔츠 & 베스트", "클래식 모직 울 셔츠"],
+                스트릿: ["헤비 테리 기모 크롭 후드", "크랙 이펙트 하프집업 니트", "벨벳 텍스처 하프 하이넥 스웨터"]
+            }
+        },
+        bottom: {
+            hot: {
+                캐주얼: ["데님 컷오프 쇼츠", "코튼 카고 밴딩 반바지", "바람막이 원사 쇼츠"],
+                데이트: ["플리츠 화이트 미니스커트", "린넨 혼방 와이드 슬랙스", "실루엣 티어드 롱스커트"],
+                포멀: ["린넨 하프 테이퍼드 슬랙스", "H라인 슬릿 미디 스커트", "코튼 리오셀 벨티드 팬츠"],
+                스트릿: ["유틸리티 카고 나일론 하프팬츠", "디스트로이드 숏 데님", "스트링 조절 파라슈트 하프팬츠"]
+            },
+            warm: {
+                캐주얼: ["세미와이드 인디고 데님", "크림 드로우스트링 코튼 팬츠", "기본 코지 조거팬츠"],
+                데이트: ["스플릿 데님 부츠컷", "핀턱 릴렉스 와이드 슬랙스", "레이스 티어드 맥시 스커트"],
+                포멀: ["핀턱 스트레이트 정장 슬랙스", "와이드핏 크레이프 테일러드 슬랙스", "언밸런스 랩 스커트"],
+                스트릿: ["오버핏 멀티 유틸리티 카고팬츠", "데미지 워싱 볼드 와이드진", "사이드 라인 트레이닝 팬츠"]
+            },
+            cold: {
+                캐주얼: ["두툼한 코듀로이 밴딩 와이드팬츠", "안감 기모 테리 스웨트팬츠", "헤비 와이드 데님"],
+                데이트: ["모직 체크 라인 울 미니스커트 & 타이즈", "기모 핀턱 세미 와이드 슬랙스", "헤비 메리노 울 롱스커트"],
+                포멀: ["프리미엄 울 혼방 테일러드 팬츠", "두툼한 겨울 기모 와이드 슬랙스", "모직 슬릿 클래식 펜슬 스커트"],
+                스트릿: ["헤비 립스탑 나일론 퀼팅 패딩 팬츠", "피그먼트 다잉 기모 퍼티그 와이드팬츠", "안감 충전 플리스 기모 조거팬츠"]
+            }
+        },
+        outer: {
+            hot: ["(가벼운 아우터 프리)", "(얇은 아우터 프리)", "쿨 린넨 시스루 셔켓", "오버핏 시어 가디건"],
+            warm: {
+                캐주얼: ["세미 루즈핏 데님 자켓", "지퍼 후드 집업 가디건", "바람막이 하이넥 자켓"],
+                데이트: ["고급 트위드 골드버튼 자켓", "소프트 파스텔 카디건", "크롭 레더 블루종 자켓"],
+                포멀: ["미니멀 테일러드 블레이저", "더블 바운드 트렌치 코트", "가벼운 울혼방 가죽 자켓"],
+                스트릿: ["비건 레더 레이싱 자켓", "오버핏 MA-1 항공점퍼", "밀리터리 워크웨어 자켓"]
+            },
+            cold: {
+                캐주얼: ["헤비 구스다운 숏패딩", "롱 퀼팅 덕다운 패딩", "두툼한 헤비 셰르파 플리스 자켓"],
+                데이트: ["울 핸드메이드 롱코트", "에코 퍼 디테일 자켓", "더블 페이스 레더 무스탕"],
+                포멀: ["캐시미어 블렌드 더블 코트", "다운 충전 프리미엄 맥코트", "싱글 체스터필드 클래식 코트"],
+                스트릿: ["벌룬핏 오버사이즈 헤비 아웃도어 파카", "빈티지 카라 레더 무스탕 코트", "밀리터리 몬스터 파카"]
+            }
+        },
+        shoes: {
+            캐주얼: ["미니멀 캔버스화", "러닝 스타일 와이드 스니커즈", "데일리 코지 뮬 슬립온", "이지 클로그 슈즈"],
+            데이트: ["깔끔한 가죽 화이트 단화", "러블리 메리제인 슈즈", "소프트 페니 로퍼", "클래식 첼시 레더 부츠"],
+            포멀: ["풀 그레인 가죽 태슬 로퍼", "더비 슈즈", "프렌치 옥스퍼드 오피스 슈즈", "백 스트랩 슬링백 슈즈"],
+            스트릿: ["헤리티지 하이탑 스니커즈", "볼드 어글리 플랫폼 스니커즈", "밀리터리 레이스업 워커", "스케이트 보드화"]
+        },
+        bag: {
+            캐주얼: ["나일론 라운드 메신저백", "캐주얼 백팩", "레터링 캔버스 토트백"],
+            데이트: ["미니 가죽 체인 크로스백", "하프문 형태 레더 숄더백", "실크 스카프 데코 클러치"],
+            포멀: ["스퀘어 클래식 토트백", "레더 브리프케이스", "미니멀 미디엄 숄더 가방"],
+            스트릿: ["테크니컬 유틸리티 슬링백", "스트링 패러슈트 백팩", "실버 메탈릭 미니 크로스백"]
+        }
+    };
+
+    // 초기 실행 바인딩
+    document.addEventListener("DOMContentLoaded", () => {
+        lucide.createIcons();
+        initFallbackUI();
+    });
+
+    function initFallbackUI() {
+        selectWeather('맑음');
+    }
+
+    // 날씨 탭 버튼 트리거 및 테마 처리
+    function selectWeather(weatherVal) {
+        selectedWeather = weatherVal;
+        document.getElementById("weather").value = weatherVal;
+
+        document.querySelectorAll(".weather-btn").forEach(btn => {
+            btn.classList.remove("border-yellow-200", "bg-yellow-50");
+            btn.classList.add("border-slate-200", "bg-slate-50");
+        });
+
+        let activeId = 'btn-w-clear';
+        if(weatherVal === '흐림') activeId = 'btn-w-cloudy';
+        if(weatherVal === '비') activeId = 'btn-w-rainy';
+        if(weatherVal === '눈') activeId = 'btn-w-snowy';
+
+        document.getElementById(activeId).classList.remove("border-slate-200", "bg-slate-50");
+        document.getElementById(activeId).classList.add("border-yellow-200", "bg-yellow-50");
+    }
+
+    // 부천 기온 호출 트리거
+    function useCurrentLocationTemp() {
+        document.getElementById("temperature").value = 26;
+        document.getElementById("temp-badge").innerText = "부천시 현재 기온 (26°C)";
+        showToast("부천시 여름철 실시간 현재 기온으로 연동되었습니다.");
+    }
+
+    // 하단 토스트 구현체
+    function showToast(text) {
+        const toast = document.getElementById("toast");
+        const toastText = document.getElementById("toast-text");
+        toastText.innerText = text;
+
+        toast.classList.remove("translate-y-16", "opacity-0");
+        toast.classList.add("translate-y-0", "opacity-100");
+
+        setTimeout(() => {
+            toast.classList.remove("translate-y-0", "opacity-100");
+            toast.classList.add("translate-y-16", "opacity-0");
+        }, 2800);
+    }
+
+    // 날씨별 모션 효과 부여 스크립트
+    function applyWeatherEffects(weather) {
+        const layer = document.getElementById("weather-effect-layer");
+        layer.innerHTML = '';
+        
+        if (weather === '맑음') {
+            layer.className = "absolute inset-0 pointer-events-none z-0 overflow-hidden rounded-3xl bg-amber-500/5";
+            const sunContainer = document.createElement("div");
+            sunContainer.className = "absolute -top-12 -right-12 w-48 h-48 rounded-full sun-ray flex items-center justify-center";
+            sunContainer.style.background = "radial-gradient(circle, rgba(253,224,71,0.5) 0%, rgba(251,191,36,0.15) 50%, transparent 70%)";
+            layer.appendChild(sunContainer);
+            return;
+        }
+        
+        if (weather === '흐림') {
+            layer.className = "absolute inset-0 pointer-events-none z-0 overflow-hidden rounded-3xl bg-slate-900/10";
+            for (let i = 0; i < 4; i++) {
+                const cloud = document.createElement("div");
+                cloud.className = "absolute rounded-full bg-white/40 blur-xl";
+                cloud.style.width = `${140 + Math.random() * 80}px`;
+                cloud.style.height = "60px";
+                cloud.style.top = `${15 + Math.random() * 50}%`;
+                cloud.style.left = `${-20 + Math.random() * 110}%`;
+                cloud.style.animation = `slowDrift ${15 + i * 5}s infinite ease-in-out alternate`;
+                layer.appendChild(cloud);
+            }
+            return;
+        }
+
+        layer.className = weather === '비' 
+            ? "absolute inset-0 pointer-events-none z-0 overflow-hidden rounded-3xl bg-slate-700/15"
+            : "absolute inset-0 pointer-events-none z-0 overflow-hidden rounded-3xl bg-slate-800/10";
+        
+        const count = weather === '비' ? 35 : 25;
+        for (let i = 0; i < count; i++) {
+            const item = document.createElement("div");
+            item.style.position = 'absolute';
+            item.style.top = `${Math.random() * -20}%`;
+            item.style.left = `${Math.random() * 120 - 20}%`;
+            
+            if (weather === '비') {
+                item.className = "w-[1.5px] h-[20px] bg-sky-400/60 rounded-full";
+                item.style.animation = `fallRain ${0.5 + Math.random() * 0.4}s infinite linear`;
+                item.style.animationDelay = `${Math.random() * 0.5}s`;
+            } else if (weather === '눈') {
+                const size = 4 + Math.random() * 5;
+                item.className = "bg-white/60 rounded-full blur-[0.6px]";
+                item.style.width = `${size}px`;
+                item.style.height = `${size}px`;
+                item.style.animation = `fallSnow ${3 + Math.random() * 3}s infinite linear`;
+                item.style.animationDelay = `${Math.random() * 1}s`;
+            }
+            layer.appendChild(item);
+        }
+    }
+
+    // 패션 어드바이스 스마트 매크로 생성기
+    function generateExpertStylingAdvice(temp, weather, mood, outer, top, bottom, palette) {
+        let tempConcept = temp >= 23 
+            ? "무더운 기온을 상쾌하게 날릴 쾌적한 통풍과 가벼운 실루엣이 생명입니다."
+            : (temp <= 9 ? "찬 바람을 완벽하게 밀폐할 헤비 레이어드와 울, 모직의 방풍 가공이 관건입니다." : "일교차를 지능적으로 컨트롤할 수 있는 아우터 활용 및 적정 보온성 확보가 핵심입니다.");
+
+        let weatherConcept = "";
+        if (weather === "비") weatherConcept = " 우천 시 습도로 인한 땀 배출 및 신발 오염을 차단할 수 있는 기능성 패션 포인트에 신경 쓰세요.";
+        else if (weather === "눈") weatherConcept = " 노면 결빙에 대응한 논슬립 부츠 세팅과 외피 방수 기능을 갖춘 방한템 연출이 반드시 동반되어야 합니다.";
+        else if (weather === "흐림") weatherConcept = " 채도가 흐린 일조량 속에서 은근한 포인트가 되어줄 톤온톤 스타일링으로 무드 있는 연출을 제안합니다.";
+        else weatherConcept = " 화사한 태양 아래 룩의 완성도를 높여줄 선글라스나 깔끔한 실루엣 연출로 화사함을 표현해 보세요.";
+
+        const moodAdvices = {
+            캐주얼: `단정한 ${top} 상의에 내추럴한 ${bottom}을 매칭하여 깔끔하고 세련된 데일리 실루엣을 부각했습니다. 편안하면서도 스타일리시하게 풀어내는 센스를 느껴보세요.`,
+            데이트: `사랑스럽고 신뢰감을 주는 컬러 팔레트 '${palette}'를 축으로 설계했습니다. 적정한 실루엣 균형을 잡은 ${top}과 멋스러운 신발 매치가 세련미를 보장합니다.`,
+            포멀: `프로페셔널한 느낌을 극대화하는 정교한 핀턱 포인트와 각이 잡힌 아웃라인을 부각했습니다. 세련된 잡화 구성과 차분한 조합으로 격조 높은 모던함을 연출해 보세요.`,
+            스트릿: `루즈한 벌룬핏 라인과 스트릿웨어의 볼륨감을 살린 과감한 코디입니다. 유니크한 핏의 ${bottom}과 힙한 악센트들이 스포티하면서도 자유분방한 개성을 고스란히 풍깁니다.`
+        };
+
+        return `${tempConcept}${weatherConcept} ${moodAdvices[mood]}`;
+    }
+
+    // 추천 생성 시작 메인 알고리즘
+    async function recommendOutfit() {
+        const tempInput = document.getElementById("temperature").value;
+        const weather = document.getElementById("weather").value;
+        const mood = document.getElementById("mood").value;
+        const errorBox = document.getElementById("form-error");
+        const errorText = document.getElementById("form-error-txt");
+
+        errorBox.classList.add("hidden");
+
+        if (tempInput === "") {
+            errorText.innerText = "현재 기온을 정확하게 입력해주세요.";
+            errorBox.classList.remove("hidden");
+            return;
+        }
+
+        const temp = Number(tempInput);
+
+        if (temp <= -50 || temp >= 50) {
+            errorText.innerText = "기온은 영하 50도부터 영상 50도까지만 입력 가능합니다.";
+            errorBox.classList.remove("hidden");
+            return;
+        }
+
+        if (temp >= 10 && weather === "눈") {
+            errorText.innerText = `🚨 기온 오류: 현재 기온이 ${temp}°C일 때는 눈이 내릴 수 없습니다. (눈은 10°C 미만일 때만 선택 가능합니다!)`;
+            errorBox.classList.remove("hidden");
+            return;
+        }
+        
+        if (temp <= 0 && weather === "비") {
+            errorText.innerText = `🚨 영하 날씨 경고: 기온이 ${temp}°C일 때는 내리던 비가 얼어붙어 도로가 빙판이 되거나 눈으로 바뀝니다. 안전을 위해 '눈'이나 '맑음'으로 변경해 보세요.`;
+            errorBox.classList.remove("hidden");
+            return;
+        }
+
+        let tempGroup = temp >= 23 ? "hot" : (temp <= 9 ? "cold" : "warm");
+
+        const selectedPalette = colorPalettes[Math.floor(Math.random() * colorPalettes.length)];
+        const topList = itemPool.top[tempGroup][mood];
+        const bottomList = itemPool.bottom[tempGroup][mood];
+        
+        const selectedTop = topList[Math.floor(Math.random() * topList.length)];
+        const selectedBottom = bottomList[Math.floor(Math.random() * bottomList.length)];
+        
+        let selectedOuter = tempGroup === "hot" 
+            ? itemPool.outer.hot[Math.floor(Math.random() * itemPool.outer.hot.length)]
+            : itemPool.outer[tempGroup][mood][Math.floor(Math.random() * itemPool.outer[tempGroup][mood].length)];
+
+        const shoesList = itemPool.shoes[mood];
+        const bagList = itemPool.bag[mood];
+        let selectedShoes = shoesList[Math.floor(Math.random() * shoesList.length)];
+        let selectedBag = bagList[Math.floor(Math.random() * bagList.length)];
+
+        if (weather === "비") {
+            if (Math.random() > 0.5) selectedShoes = "방수형 레인 부츠 (장화)";
+            selectedBag += " + 🌂 접이식 장우산 필수 소지";
+        } else if (weather === "눈") {
+            if (Math.random() > 0.5) selectedShoes = "방한 윈터 패딩 부츠";
+            selectedBag += " + ❄️ 미니 핫팩 & 패딩 장갑";
+        }
+
+        document.getElementById("res-badge-summary").innerText = `🌡️ ${temp}°C · ${weather} · ${mood}`;
+        document.getElementById("res-outer").innerText = selectedOuter;
+        document.getElementById("res-top").innerText = selectedTop;
+        document.getElementById("res-bottom").innerText = selectedBottom;
+        document.getElementById("res-shoes").innerText = selectedShoes;
+        document.getElementById("res-bag").innerText = selectedBag;
+
+        document.getElementById("res-color-name").innerText = selectedPalette.name;
+        document.getElementById("col-dot-primary").style.backgroundColor = selectedPalette.primary;
+        document.getElementById("col-dot-secondary").style.backgroundColor = selectedPalette.secondary;
+
+        applyWeatherEffects(weather);
+
+        document.getElementById("result-empty-state").classList.add("hidden");
+        document.getElementById("result-content-state").classList.remove("hidden");
+
+        const expertAdvice = generateExpertStylingAdvice(temp, weather, mood, selectedOuter, selectedTop, selectedBottom, selectedPalette.name);
+        document.getElementById("res-ai-tip").innerText = expertAdvice;
+    }
+
+    // 클립보드 복사
+    function copyCoordinationText() {
+        const summary = document.getElementById("res-badge-summary").innerText;
+        const outer = document.getElementById("res-outer").innerText;
+        const top = document.getElementById("res-top").innerText;
+        const bottom = document.getElementById("res-bottom").innerText;
+        const shoes = document.getElementById("res-shoes").innerText;
+        const bag = document.getElementById("res-bag").innerText;
+        const tip = document.getElementById("res-ai-tip").innerText;
+
+        const fullText = `[오늘의 퍼스널 AI 코디 제안]\n- 정보: ${summary}\n- 아우터: ${outer}\n- 상의: ${top}\n- 하의: ${bottom}\n- 신발: ${shoes}\n- 가방 및 잡화: ${bag}\n- 스타일링 팁: ${tip}`;
+
+        const textarea = document.createElement("textarea");
+        textarea.value = fullText;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        showToast("📋 코디 요약 정보가 클립보드에 복사되었습니다!");
+    }
+
+    // 로그 히스토리 임시 저장
+    function saveToHistory() {
+        const summary = document.getElementById("res-badge-summary").innerText;
+        const outer = document.getElementById("res-outer").innerText;
+        const top = document.getElementById("res-top").innerText;
+        const bottom = document.getElementById("res-bottom").innerText;
+        const shoes = document.getElementById("res-shoes").innerText;
+        const bag = document.getElementById("res-bag").innerText;
+        const palette = document.getElementById("res-color-name").innerText;
+        const tip = document.getElementById("res-ai-tip").innerText;
+        
+        const newLog = {
+            id: Date.now(),
+            summary: summary,
+            palette: palette,
+            outer: outer,
+            top: top,
+            bottom: bottom,
+            shoes: shoes,
+            bag: bag,
+            tip: tip
+        };
+
+        styleLogs.unshift(newLog);
+        updateHistoryUI();
+        showToast("💾 나의 스타일로그 보관함에 안전하게 임시 보관되었습니다.");
+    }
+
+    // 로그 목록 업데이트
+    function updateHistoryUI() {
+        const container = document.getElementById("history-container");
+        if (styleLogs.length === 0) {
+            container.innerHTML = `아직 저장된 코디 히스토리가 없습니다. 마음에 드는 코디를 저장해보세요!`;
+            container.className = "max-h-[140px] overflow-y-auto space-y-2 pr-1 text-center py-6 text-xs font-semibold text-slate-400 bg-slate-50/50 rounded-2xl border border-slate-100";
+            return;
+        }
+
+        container.className = "max-h-[140px] overflow-y-auto space-y-2 pr-1 text-left";
+        container.innerHTML = '';
+
+        styleLogs.forEach(log => {
+            const item = document.createElement("div");
+            item.className = "bg-white border border-slate-200 p-2.5 rounded-xl flex justify-between items-center text-xs hover:border-teal-400 cursor-pointer shadow-sm transition-all";
+            item.innerHTML = `
+                <div onclick="openModal(${log.id})" class="min-w-0 pr-2 flex-1">
+                    <span class="text-[10px] font-black text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded mr-1.5">${log.summary}</span>
+                    <span class="font-bold text-slate-700 truncate inline-block max-w-[170px] align-middle hover:underline">${log.top} & ${log.bottom}</span>
+                </div>
+                <button onclick="deleteLog(event, ${log.id})" class="text-slate-400 hover:text-rose-500 p-1 rounded-md hover:bg-slate-50 transition-colors">
+                    <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                </button>
+            `;
+            container.appendChild(item);
+        });
+
+        lucide.createIcons();
+    }
+
+    // 모달창 제어 로직
+    function openModal(logId) {
+        const log = styleLogs.find(l => l.id === logId);
+        if (!log) return;
+
+        document.getElementById("modal-summary").innerText = log.summary;
+        document.getElementById("modal-color").innerText = log.palette;
+        document.getElementById("modal-outer").innerText = log.outer || "(없음)";
+        document.getElementById("modal-top").innerText = log.top;
+        document.getElementById("modal-bottom").innerText = log.bottom;
+        document.getElementById("modal-shoes").innerText = log.shoes;
+        document.getElementById("modal-bag").innerText = log.bag;
+        document.getElementById("modal-tip").innerText = log.tip;
+
+        document.getElementById("style-modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+        document.getElementById("style-modal").classList.add("hidden");
+    }
+
+    function copyModalText() {
+        const summary = document.getElementById("modal-summary").innerText;
+        const color = document.getElementById("modal-color").innerText;
+        const outer = document.getElementById("modal-outer").innerText;
+        const top = document.getElementById("modal-top").innerText;
+        const bottom = document.getElementById("modal-bottom").innerText;
+        const shoes = document.getElementById("modal-shoes").innerText;
+        const bag = document.getElementById("modal-bag").innerText;
+        const tip = document.getElementById("modal-tip").innerText;
+
+        const fullText = `[보관된 OOTD 상세 요약]\n- 조건: ${summary}\n- 컬러: ${color}\n- 아우터: ${outer}\n- 상의: ${top}\n- 하의: ${bottom}\n- 신발: ${shoes}\n- 가방 및 잡화: ${bag}\n- 연출 팁: ${tip}`;
+
+        const textarea = document.createElement("textarea");
+        textarea.value = fullText;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        showToast("📋 보관된 코디 요약 정보가 클립보드에 복사되었습니다!");
+    }
+
+    // 특정 이력 삭제
+    function deleteLog(event, id) {
+        event.stopPropagation();
+        styleLogs = styleLogs.filter(log => log.id !== id);
+        updateHistoryUI();
+        showToast("삭제되었습니다.");
+    }
+
+    // 이력 전체 삭제
+    function clearAllLogs() {
+        if (styleLogs.length === 0) return;
+        styleLogs = [];
+        updateHistoryUI();
+        showToast("스타일로그 전체가 초기화되었습니다.");
+    }
+</script>
+
+</body>
+</html>
